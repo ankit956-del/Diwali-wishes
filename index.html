@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Diwali Greeting (Dark Theme)</title>
+    <style>
+        /* --- THEME STYLES --- */
+        :root {
+            --bg-color: #121212; /* Black Background */
+            --primary-color: #ff9900; /* Bright Orange for highlights */
+            --secondary-color: #ffd700; /* Pure Gold for shine */
+            --text-color: #f0f0f0; /* Light text */
+            --card-bg: #1e1e1e; /* Dark Card Background */
+        }
+
+        body {
+            font-family: 'Georgia', serif; 
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 153, 0, 0.5); 
+            padding: 35px;
+            max-width: 95%;
+            width: 400px;
+            border: 5px solid var(--primary-color);
+        }
+
+        /* 1. GIF Display Area */
+        .gif-area {
+            margin-bottom: 30px;
+        }
+
+        .greeting-gif {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 15px;
+            border: 3px solid var(--secondary-color);
+        }
+
+        /* 2. Greeting Message (Title) */
+        #greetingMessage {
+            font-size: 2.0em; 
+            color: var(--secondary-color); 
+            font-weight: 900;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        
+        /* 3. Input Section (For Sender) */
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        #nameInput {
+            width: calc(100% - 22px);
+            padding: 10px;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 15px;
+            background-color: #2a2a2a;
+            color: var(--text-color);
+        }
+
+        #generateLinkButton {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            font-weight: bold;
+            margin-bottom: 15px; 
+            width: 100%; 
+        }
+        #generateLinkButton:hover {
+            background-color: #e69500; 
+            transform: scale(1.02);
+        }
+
+        /* 4. Sharing Output */
+        #shareLinkContainer {
+            display: none; 
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #2a2a2a;
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+        }
+
+        #shareLink {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            word-break: break-all;
+            cursor: pointer;
+            background: #1e1e1e;
+            color: var(--text-color);
+        }
+        
+        #copyButton, #shareButton {
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: block; 
+            width: 100%;
+        }
+        
+        #copyButton {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        /* WhatsApp Button Styling */
+        #shareButton {
+            background-color: #25d366; /* WhatsApp Green */
+            color: white;
+            display: none; /* Hidden initially */
+        }
+        #shareButton:hover {
+            background-color: #1da851;
+        }
+
+        /* --- FIRECRACKER EFFECT (Particle System) --- */
+        .firecracker-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 200; display: none; 
+        }
+        .particle {
+            position: absolute; width: 5px; height: 5px; border-radius: 50%;
+            background-color: var(--secondary-color); 
+            opacity: 1;
+            animation: explode 1.5s forwards;
+        }
+        @keyframes explode {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+        }
+        
+        /* --- ADVERTISEMENT STYLES --- */
+        #adContainer {
+            width: 100%;
+            text-align: center;
+            margin-top: 20px; 
+            padding: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FIRECRACKER EFFECT LAYER -->
+    <div class="firecracker-container" id="firecrackerContainer"></div>
+
+    <div class="container">
+        
+        <!-- 1. Animated GIF Display -->
+        <div class="gif-area">
+            <img id="greetingGif" src="https://raw.githubusercontent.com/ankit956-del/Laxmi/6a10a4872c4903f9a64503f02430b8c3f30cefaf/laxmi.gif.gif" alt="Happy Diwali Animation" class="greeting-gif">
+        </div>
+
+        <!-- 2. Greeting Message (Title) -->
+        <div id="greetingMessage">Loading Greeting...</div>
+        
+        <!-- 3. Input Section (For Sender) -->
+        <div class="input-section">
+            <input type="text" id="nameInput" placeholder="अपना नाम टाइप करें">
+            <button id="generateLinkButton">Create Link</button> 
+        </div>
+        
+        <!-- 4. Sharing Output -->
+        <div id="shareLinkContainer">
+            <input type="text" id="shareLink" readonly>
+            <button id="copyButton">Copy Link</button>
+            
+            <!-- WhatsApp Share Button (Shows after link creation) -->
+            <button id="shareButton">
+                <span style="margin-right: 8px;">&#x2615;</span> <!-- WhatsApp Emoji Icon -->
+                Share on WhatsApp
+            </button>
+        </div>
+
+    </div>
+    
+    <!-- NEW ADSENSE ADVERTISEMENT CODE (Added at the bottom) -->
+    <div id="adContainer">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '33c6a70e967821d9dbf79435f2870daa',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/33c6a70e967821d9dbf79435f2870daa/invoke.js"></script>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const TARGET_REDIRECT_URL = 'https://n9.cl/gvvsiw'; 
+        const DEFAULT_SENDER_NAME = 'Your Friend'; 
+        const GIF_URL = 'https://raw.githubusercontent.com/ankit956-del/Laxmi/6a10a4872c4903f9a64503f02430b8c3f30cefaf/laxmi.gif.gif'; 
+
+        // --- DOM Elements ---
+        const nameInput = document.getElementById('nameInput');
+        const generateBtn = document.getElementById('generateLinkButton');
+        const shareContainer = document.getElementById('shareLinkContainer');
+        const shareLinkElement = document.getElementById('shareLink');
+        const copyBtn = document.getElementById('copyButton');
+        const shareButton = document.getElementById('shareButton'); 
+        const greetingMessage = document.getElementById('greetingMessage');
+        const greetingGif = document.getElementById('greetingGif');
+        const firecrackerContainer = document.getElementById('firecrackerContainer');
+
+        // --- FIRECRACKER EFFECT FUNCTIONS (Intense) ---
+        function createParticle(x, y) { /* ... (Particle logic) ... */ }
+        function launchFirecrackers() { /* ... (Firecracker logic) ... */ }
+
+
+        // --- INITIALIZATION & RECEIVER LOGIC ---
+        
+        greetingGif.src = GIF_URL; 
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const senderName = urlParams.get('name'); 
+
+        if (senderName) {
+            // --- RECEIVER VIEW ---
+            const decodedName = decodeURIComponent(senderName);
+            greetingMessage.textContent = `Happy Diwali, ${decodedName}!`;
+            const customSubMessage = "आपको और आपके परिवार को दीपावली की शुभ कामनाएं";
+            
+            // Hide generator elements, show result elements
+            document.querySelector('.input-section').style.display = 'none';
+            shareContainer.style.display = 'block'; 
+            
+            const finalLink = `${TARGET_REDIRECT_URL}?from=${encodeURIComponent(decodedName)}`;
+            shareLinkElement.value = finalLink;
+            
+            // Update the container view for the receiver 
+            document.querySelector('.container').innerHTML = `
+                <div class="gif-area">
+                    <img src="${GIF_URL}" alt="Happy Diwali Animation" class="greeting-gif">
+                </div>
+                <div id="greetingMessage" style="font-size: 2.0em; color: var(--secondary-color); font-weight: 900; margin-bottom: 5px; line-height: 1.3;">
+                    Happy Diwali, ${decodedName}!
+                </div>
+                <div id="subMessage" style="font-size: 1.1em; color: var(--primary-color); font-weight: 600; margin-bottom: 20px;">
+                    ${customSubMessage}
+                </div>
+                <p>Click the link below to see the video!</p>
+            `;
+            document.getElementById('shareLinkContainer').style.display = 'block';
+            launchFirecrackers();
+            
+        } else {
+            // --- SENDER VIEW: Page loaded initially ---
+            greetingMessage.textContent = "दीपो का त्यौहार आपको और आपके परिवार को दीपावली की शुभ कामनाएं"; 
+            document.getElementById('shareLinkContainer').style.display = 'none';
+            generateBtn.style.display = 'block'; 
+            shareButton.style.display = 'none'; 
+        }
+
+        // --- EVENT LISTENERS ---
+
+        generateBtn.addEventListener('click', function() {
+            let senderNameValue = nameInput.value.trim();
+            
+            if (senderNameValue === "") {
+                senderNameValue = DEFAULT_SENDER_NAME;
+            }
+            
+            const encodedName = encodeURIComponent(senderNameValue);
+            const baseUrl = window.location.origin + window.location.pathname;
+            
+            // Intermediate link: HOST_URL?name=SENDER_NAME
+            const shareableLink = `${baseUrl}?name=${encodedName}`;
+            
+            shareLinkElement.value = shareableLink;
+            shareContainer.style.display = 'block';
+            greetingMessage.textContent = `Link Ready!`; 
+            
+            // *** CRITICAL CHANGE: Hide Generator, Show WhatsApp Share Button ***
+            generateBtn.style.display = 'none'; 
+            shareButton.style.display = 'block'; 
+            copyBtn.textContent = "Copy Link";
+        });
+
+        copyBtn.addEventListener('click', function() {
+            shareLinkElement.select();
+            navigator.clipboard.writeText(shareLinkElement.value).then(() => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Link';
+                }, 2000);
+            });
+        });
+        
+        // *** Web Share API Implementation ***
+        shareButton.addEventListener('click', function() {
+            const linkToShare = shareLinkElement.value;
+            
+            if (!linkToShare) {
+                alert("Please generate the link first!");
+                return;
+            }
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `Diwali Greeting from ${nameInput.value || DEFAULT_SENDER_NAME}`,
+                    text: `Check out this personalized Diwali wish! Link: ${linkToShare}`,
+                    url: linkToShare,
+                }).then(() => {
+                    console.log('Successfully shared');
+                }).catch((error) => {
+                    console.error('Error sharing:', error);
+                    alert('Sharing failed. The link has been copied to your clipboard instead.');
+                    shareLinkElement.select();
+                    navigator.clipboard.writeText(linkToShare);
+                });
+            } else {
+                alert('Web Share API is not supported on this browser/device. Link copied to clipboard.');
+                shareLinkElement.select();
+                navigator.clipboard.writeText(linkToShare);
+            }
+        });
+
+    </script>
+
+</body>
+</html>
